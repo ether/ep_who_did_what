@@ -26,6 +26,6 @@
   },
   "dependencies": {
     "async": "^3.2.6",
-    "ep_plugin_helpers": "^0.6.12"
+    "ep_plugin_helpers": "^0.6.13"
   }
 }
