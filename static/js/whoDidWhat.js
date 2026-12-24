@@ -1,15 +1,43 @@
 'use strict';
 
+// Path segments of the current page, ignoring empty trailing segments so a
+// trailing slash (/p/foo/) does not produce an extra empty segment.
+const pathSegments = () => {
+  const parts = window.location.pathname.split('/');
+  while (parts.length > 1 && parts[parts.length - 1] === '') parts.pop();
+  return parts;
+};
+
+// True when the last segment is the timeslider page suffix, i.e. it sits
+// directly below the pad id segment (/p/<pad>/timeslider). A pad may itself be
+// named "timeslider" (/p/timeslider), so the segment before the suffix must be
+// the pad id, not the "p" route marker.
+const hasTimesliderSuffix = (parts) => {
+  if (parts.length < 3 || parts[parts.length - 1] !== 'timeslider') return false;
+  const padSegment = parts[parts.length - 2];
+  const padId = window.clientVars && window.clientVars.padId;
+  if (typeof padId === 'string' && padId !== '') {
+    // Pad ids appear URL-encoded in the path.
+    return padSegment === encodeURIComponent(padId);
+  }
+  // Fallback without clientVars: the pad id is the segment after the last
+  // "p" route marker.
+  for (let i = parts.length - 3; i >= 0; i--) {
+    if (parts[i] === 'p') return parts[i + 1] === padSegment;
+  }
+  return false;
+};
+
 // The report route is /p/:pad/export/whoDidWhat. A relative request such as
 // "./export/whoDidWhat" resolves against the current page, so on the pad page
 // (/p/<pad>) it becomes /p/export/whoDidWhat, which is not a route. Build the
 // URL from window.location.pathname instead: that keeps working behind a
 // reverse proxy path prefix (e.g. https://host/etherpad/p/<pad>).
 const reportUrl = () => {
-  const parts = window.location.pathname.split('/');
-  // The standalone timeslider page (/p/<pad>/timeslider) sits one segment
-  // below the pad; drop it so both pages target /p/<pad>/export/whoDidWhat.
-  if (parts[parts.length - 1] === 'timeslider') parts.pop();
+  const parts = pathSegments();
+  // On the standalone timeslider page (/p/<pad>/timeslider) drop the suffix so
+  // both pages target /p/<pad>/export/whoDidWhat.
+  if (hasTimesliderSuffix(parts)) parts.pop();
   return `${parts.join('/')}/export/whoDidWhat`;
 };
 
@@ -17,8 +45,7 @@ const reportUrl = () => {
 // revision is still selected by hash followed by a reload. The history iframe
 // embedded in the pad page (?embed=1) is not that page.
 const isStandaloneTimeslider = () => {
-  const path = window.location.pathname.replace(/\/+$/, '');
-  if (!path.endsWith('/timeslider')) return false;
+  if (!hasTimesliderSuffix(pathSegments())) return false;
   return new URLSearchParams(window.location.search).get('embed') !== '1';
 };
 
