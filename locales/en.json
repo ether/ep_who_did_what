@@ -1,3 +1,8 @@
 {
-    "pad.ep_who_did_what_catchup.title": "Who made changes to this pad and when?"
+    "pad.ep_who_did_what_catchup.title": "Who made changes to this pad and when?",
+    "ep_who_did_what.button.title": "Who did what?",
+    "ep_who_did_what.report.changedAttributes": "changed some attributes",
+    "ep_who_did_what.report.removedContent": "removed some content({{chars}} chars[{{percent}}%])",
+    "ep_who_did_what.report.addedContent": "added some content({{chars}} chars[{{percent}}%])",
+    "ep_who_did_what.report.entry": "#{{rev}} at {{time}} {{authorName}} {{action}}"
 }
