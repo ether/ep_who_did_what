@@ -8,6 +8,8 @@ And when?  This plugin aids to help authors that have been absent from a pad onl
 
 To use the plugin visit the timeslider and click the Magnifying glass button.  Find the offending revision and click on it to update the timeslider to watch that edit.
 
+The report route `/p/<pad>/export/whoDidWhat` enforces per-pad access (group pads, `requireSession`, read-only IDs) like core's export routes; requests without access receive a 403.
+
 Where did your content go?  Find out and chastise whoever removed it!  More importantly find out the pad contents before someone deleted it all and click the export button to Export the good state to a new pad.  Ideal for mitigating against trolls and people out to destroy pad contents.
 
 # Installing
