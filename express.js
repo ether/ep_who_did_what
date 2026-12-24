@@ -21,10 +21,14 @@ exports.expressCreateServer = (hookName, args, cb) => {
         const revision = req.params.rev ? req.params.rev : null;
 
         const result = await new Promise((resolve, reject) => {
-          exportWhoDidWhat.whoDidWhat(padID, revision, (err, result) => {
+          const promise = exportWhoDidWhat.whoDidWhat(padID, revision, (err, result) => {
             if (err) return reject(err);
             resolve(result);
           });
+          // whoDidWhat is async and returns a promise; if it rejects before
+          // invoking the callback, settle the wrapper too so the request does
+          // not hang and the rejection is handled.
+          if (promise && typeof promise.catch === 'function') promise.catch(reject);
         });
         res.contentType('text/json');
         res.send(result);

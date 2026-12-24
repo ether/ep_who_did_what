@@ -94,6 +94,24 @@ describe(__filename, function () {
     await agent.get(`/p/${roID}/export/whoDidWhat`).expect(403);
   });
 
+  it('responds with an error status when a lookup used by the report rejects',
+      async function () {
+        this.timeout(10000);
+        const padID = `wdw-access-reject-${randomString(10)}`;
+        await makePad(padID);
+        const originalGetPad = padManager.getPad;
+        try {
+          // Make a lookup used by whoDidWhat fail for a granted pad. The
+          // wrapper must settle so the request gets a 500 instead of hanging.
+          padManager.getPad = async () => {
+            throw new Error('simulated database failure');
+          };
+          await agent.get(`/p/${padID}/export/whoDidWhat`).expect(500);
+        } finally {
+          padManager.getPad = originalGetPad;
+        }
+      });
+
   it('does not serve a missing pad', async function () {
     const res = await agent.get('/p/wdw-access-missing/export/whoDidWhat');
     assert.notStrictEqual(res.status, 200);
