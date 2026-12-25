@@ -30,6 +30,42 @@ const expectClosed = async (page: Page) => {
   await expect(page.locator(POPUP)).not.toHaveClass(/popup-show/);
 };
 
+// Fixed report body in the server's format (keys are revision numbers, see
+// exportWhoDidWhat.js). Author names are deliberately long so the narrow
+// viewport wrap check still exercises wrapping.
+const REPORT_BODY = {
+  4: {
+    timestamp: 1700000000000,
+    time: '12:00:00 PM',
+    date: 'Wed Nov 15 2023',
+    authorName: 'A Very Long Author Name Used To Force Wrapping On Narrow Screens',
+    opType: '+',
+    changeLength: 396,
+    percent: 99,
+  },
+  2: {
+    timestamp: 1699999000000,
+    time: '11:45:00 PM',
+    date: 'Wed Nov 15 2023',
+    authorName: 'Another Extremely Long Author Name For The Wrap Check',
+    opType: '-',
+    changeLength: 120,
+    percent: 50,
+  },
+};
+
+// Answers the report request from the browser instead of the server, so the
+// specs do not consume the shared import/export rate limit quota that other
+// core specs rely on. Only the "no percentage above 100" test uses the real
+// server report.
+const stubReport = async (page: Page) => {
+  await page.route('**/export/whoDidWhat', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(REPORT_BODY),
+  }));
+};
+
 test.describe('ep_who_did_what report popup on the pad page', () => {
   test.beforeEach(async ({page}) => {
     // Desktop width used in the review screenshot.
@@ -42,6 +78,7 @@ test.describe('ep_who_did_what report popup on the pad page', () => {
 
   test('opens below the toolbar and leaves the settings button clickable',
       async ({page}) => {
+        await stubReport(page);
         await openReport(page);
 
         const popup = await page.locator(POPUP).boundingBox();
@@ -58,18 +95,21 @@ test.describe('ep_who_did_what report popup on the pad page', () => {
       });
 
   test('closes on a second click on the button', async ({page}) => {
+    await stubReport(page);
     await openReport(page);
     await page.locator(BUTTON).click();
     await expectClosed(page);
   });
 
   test('closes on Escape', async ({page}) => {
+    await stubReport(page);
     await openReport(page);
     await page.keyboard.press('Escape');
     await expectClosed(page);
   });
 
   test('closes on a click in the pad text', async ({page}) => {
+    await stubReport(page);
     await openReport(page);
     await (await getPadBody(page)).click();
     await expectClosed(page);
@@ -104,6 +144,7 @@ test.describe('ep_who_did_what report popup on the pad page', () => {
   });
 
   test('fits the screen width on a narrow viewport', async ({page}) => {
+    await stubReport(page);
     await page.setViewportSize({width: 390, height: 844});
     await openReport(page);
     const popup = await page.locator(POPUP).boundingBox();
