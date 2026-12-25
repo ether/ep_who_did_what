@@ -30,6 +30,24 @@ exports.changesetVolume = (changeset) => {
   return volume;
 };
 
+// Returns the share of the pad a revision accounts for, as a whole number
+// between 0 and 100. The base is the larger of the pad length before and
+// after the change (max(oldLen, newLen)): an addition is then a share of the
+// resulting pad, a removal a share of the pad before it was emptied, and the
+// value can never exceed 100%. Dividing by the post-change length alone gave
+// odd numbers for deletions (removing half of a 400 character pad reported
+// 100%), and dividing by the pre-edit length reported e.g. 39600% for the
+// first edit of a new pad, whose oldLen is 1 (just the final newline).
+// The value is floored, so an edit below 1% reports 0 and stays out of the
+// report (the caller leaves out everything below its 1% threshold). A pad
+// that is empty on both sides has no meaningful share, so it reports 0 rather
+// than dividing by zero.
+exports.changePercent = (changeLength, oldLen, newLen) => {
+  const base = Math.max(oldLen || 0, newLen || 0);
+  if (!(base > 0) || !(changeLength > 0)) return 0;
+  return Math.min(100, Math.floor((changeLength / base) * 100));
+};
+
 // Returns "-", "+" or "=" depending on the dominant op type.
 exports.typeOfOp = (changeset) => {
   const unpacked = Changeset.unpack(changeset);
@@ -100,10 +118,9 @@ exports.whoDidWhat = async (padId, revNum, cb) => {
     const unpacked = Changeset.unpack(revision.changeset);
     const changeLength = exports.changesetVolume(revision.changeset);
 
-    // The first edit grows the pad from oldLen=0; use the post-edit length
-    // for the percentage so we don't divide by zero.
-    const denom = unpacked.oldLen || unpacked.newLen;
-    const per = denom ? Math.round((100 / denom) * changeLength) : 0;
+    // Share of the pad around this change; see changePercent().
+    const per = exports.changePercent(changeLength, unpacked.oldLen,
+        unpacked.newLen);
 
     if (per >= thresholdPercent) {
       const humanTime = new Date(revision.meta.timestamp).toLocaleTimeString();

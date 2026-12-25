@@ -20,11 +20,35 @@ const {template} = require('ep_plugin_helpers');
 const eejs = require('ep_etherpad-lite/node/eejs');
 const settings = require('ep_etherpad-lite/node/utils/Settings');
 
-exports.eejsBlock_timesliderScripts = (fn, args, cb) => {
+// Adds the client script to whichever page section is being rendered. Used
+// for both the pad page (Etherpad 3.3.x in-pad history) and the legacy
+// standalone timeslider page of older cores.
+const addScript = (hookName, args, cb) => {
   args.content += `<script type='text/javascript'>${eejs.require(
       'ep_who_did_what/static/js/whoDidWhat.js')}</script>`;
   cb();
 };
+
+// Pad page (Etherpad 3.3.x): the toolbar button goes into the existing
+// <ul class="menu_right">, the report popup into #editorcontainerbox (see
+// eejsBlock_editorContainerBox below), the script at the end of the body.
+exports.eejsBlock_editbarMenuRight =
+    template('ep_who_did_what/templates/button.ejs');
+
+// The pad page popup is rendered inside #editorcontainerbox, the same block
+// core puts #settings/#users/#import_export/#embed in. Core's `.popup` CSS is
+// `position:absolute; top:10px; right:30px`, so inside that box (which starts
+// below the toolbar and is position:relative) the offset lands under the
+// toolbar instead of on top of it. Rendering it in eejsBlock_afterEditbar put
+// it outside the box, where top:10px is measured from the top of the page.
+exports.eejsBlock_editorContainerBox =
+    template('ep_who_did_what/templates/modalPad.ejs');
+
+exports.eejsBlock_scripts = addScript;
+
+// Legacy standalone timeslider page — kept so the plugin still works on
+// cores without in-pad history mode.
+exports.eejsBlock_timesliderScripts = addScript;
 
 exports.eejsBlock_timesliderEditbarRight =
     template('ep_who_did_what/templates/button.ejs');

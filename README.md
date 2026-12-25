@@ -6,7 +6,7 @@
 
 And when?  This plugin aids to help authors that have been absent from a pad only to return and find that the content they contributed has been removed.  The author can see who removed content and also who added new content.
 
-To use the plugin visit the timeslider and click the Magnifying glass button.  Find the offending revision and click on it to update the timeslider to watch that edit.
+To use the plugin open a pad and click the Magnifying glass button in the toolbar.  Find the offending revision and click on it: on Etherpad 3.3.x and newer the pad switches to its in-pad history mode at that revision without reloading the page.  On older cores, where the timeslider is a separate page, the plugin button is shown there instead and the page reloads to show the revision.
 
 The report route `/p/<pad>/export/whoDidWhat` enforces per-pad access (group pads, `requireSession`, read-only IDs) like core's export routes; requests without access receive a 403.
 
