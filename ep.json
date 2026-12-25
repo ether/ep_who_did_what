@@ -4,7 +4,7 @@
             "name": "ep_who_did_what",
             "hooks": {
                 "eejsBlock_editbarMenuRight": "ep_who_did_what/index",
-                "eejsBlock_afterEditbar": "ep_who_did_what/index",
+                "eejsBlock_editorContainerBox": "ep_who_did_what/index",
                 "eejsBlock_scripts": "ep_who_did_what/index",
                 "eejsBlock_timesliderScripts": "ep_who_did_what/index",
                 "eejsBlock_timesliderEditbarRight": "ep_who_did_what/index",
@@ -13,6 +13,7 @@
                 "expressCreateServer": "ep_who_did_what/express"
             },
             "client_hooks": {
+                "postToolbarInit": "ep_who_did_what/static/js/editbarHook"
             }
         }
     ]

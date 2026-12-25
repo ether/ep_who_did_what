@@ -3,3 +3,25 @@
     <div id="whoDidWhatOutput"></div>
   </div>
 </div>
+<style type="text/css">
+/* Rendered inside #editorcontainerbox, like core's own #settings/#users
+   popups, so core's `.popup` offsets are measured below the toolbar. Keep the
+   popup inside that box: a long report then scrolls within the popup instead
+   of growing over the page. Core's mobile rules size it to the screen width. */
+#whoDidWhat {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 20px);
+}
+#whoDidWhat > .popup-content {
+  min-height: 0;
+  overflow-y: auto;
+}
+/* Core sets `a { white-space: nowrap }`, which keeps a long entry on one line
+   and cuts it off at the popup edge on narrow screens. Entries wrap instead. */
+#whoDidWhat .whoDidWhatClickable {
+  display: block;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+</style>

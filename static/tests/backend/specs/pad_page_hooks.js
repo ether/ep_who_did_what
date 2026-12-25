@@ -17,7 +17,7 @@ describe(__filename, function () {
     const hooks = epJson.parts[0].hooks;
     const expected = [
       'eejsBlock_editbarMenuRight',
-      'eejsBlock_afterEditbar',
+      'eejsBlock_editorContainerBox',
       'eejsBlock_scripts',
       'eejsBlock_timesliderScripts',
       'eejsBlock_timesliderEditbarRight',

@@ -1,6 +1,9 @@
 <li data-type="button" data-key="who_did_what" role="presentation">
+  <%# No inline click handler: on the pad page core binds this item as a
+      toolbar dropdown (static/js/editbarHook.js); on the pages without a core
+      toolbar static/js/whoDidWhat.js toggles the popup itself. %>
   <a class="grouped-left ep_who_did_what buttonicon buttonicon-who_did_what"
-     role="button" tabindex="0" onClick="toggleWhoDidWhatReport();">
+     role="button" tabindex="0">
     <span aria-hidden="true">🔍</span>
     <span class="sr-only" data-l10n-id="ep_who_did_what.button.title">Who did what?</span>
   </a>

@@ -30,15 +30,18 @@ const addScript = (hookName, args, cb) => {
 };
 
 // Pad page (Etherpad 3.3.x): the toolbar button goes into the existing
-// <ul class="menu_right">, the report popup after the editbar, the script at
-// the end of the body.
+// <ul class="menu_right">, the report popup into #editorcontainerbox (see
+// eejsBlock_editorContainerBox below), the script at the end of the body.
 exports.eejsBlock_editbarMenuRight =
     template('ep_who_did_what/templates/button.ejs');
 
-// The pad page popup uses its own template: core positions `.popup` at the
-// right (like #users/#settings) and only moves it to the left with the extra
-// `toolbar-popup` class, which does not fit a button in the right toolbar.
-exports.eejsBlock_afterEditbar =
+// The pad page popup is rendered inside #editorcontainerbox, the same block
+// core puts #settings/#users/#import_export/#embed in. Core's `.popup` CSS is
+// `position:absolute; top:10px; right:30px`, so inside that box (which starts
+// below the toolbar and is position:relative) the offset lands under the
+// toolbar instead of on top of it. Rendering it in eejsBlock_afterEditbar put
+// it outside the box, where top:10px is measured from the top of the page.
+exports.eejsBlock_editorContainerBox =
     template('ep_who_did_what/templates/modalPad.ejs');
 
 exports.eejsBlock_scripts = addScript;

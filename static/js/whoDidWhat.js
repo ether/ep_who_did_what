@@ -1,5 +1,8 @@
 'use strict';
 
+// id of the report popup (templates/modalPad.ejs and templates/modal.ejs).
+const POPUP_ID = 'whoDidWhat';
+
 // Path segments of the current page, ignoring empty trailing segments so a
 // trailing slash (/p/foo/) does not produce an extra empty segment.
 const pathSegments = () => {
@@ -60,21 +63,21 @@ const t = (key, args, fallback) => {
   return fallback;
 };
 
-window.toggleWhoDidWhatReport = () => {
-  const $module = $('#whoDidWhat');
-  if ($module.hasClass('popup-show')) {
-    $module.removeClass('popup-show');
-    return;
-  }
+// Loads and renders the report into the popup. Called every time the popup
+// opens, so the report is never stale. The popup scrolls its own content (see
+// templates/modalPad.ejs), so nothing here has to size it.
+const loadWhoDidWhatReport = () => {
   const $output = $('#whoDidWhatOutput').html('');
-  $.getJSON(reportUrl(), (data) => {
+  let entryCount = 0;
+  const request = $.getJSON(reportUrl(), (data) => {
     const $list = $('<ul />', {class: 'scrollable'}).appendTo($output);
-    $output.parent().parent().css('overflow', 'auto');
-    $output.parent().parent().css('max-height', '100%');
     let oldDate;
     $.each(data, (rev, edit) => {
       let actionString;
       let keyword;
+      // `percent` is the share of the pad around the change (0-100): a share
+      // of the resulting pad for additions, of the pad before it for removals.
+      // See exportWhoDidWhat.js changePercent().
       if (edit.opType === '=') {
         actionString = t('ep_who_did_what.report.changedAttributes', null,
             'changed some attributes');
@@ -83,13 +86,13 @@ window.toggleWhoDidWhatReport = () => {
       if (edit.opType === '-') {
         actionString = t('ep_who_did_what.report.removedContent',
             {chars: edit.changeLength, percent: edit.percent},
-            `removed some content(${edit.changeLength} chars[${edit.percent}%])`);
+            `removed ${edit.changeLength} characters (${edit.percent}% of the pad)`);
         keyword = 'red';
       }
       if (edit.opType === '+') {
         actionString = t('ep_who_did_what.report.addedContent',
             {chars: edit.changeLength, percent: edit.percent},
-            `added some content(${edit.changeLength} chars[${edit.percent}%])`);
+            `added ${edit.changeLength} characters (${edit.percent}% of the pad)`);
         keyword = 'green';
       }
       if (oldDate !== edit.date) {
@@ -113,10 +116,59 @@ window.toggleWhoDidWhatReport = () => {
       $item.attr('data-rev', newRev);
       $item.attr('href', isStandaloneTimeslider() ? `#${newRev}` : `#rev/${newRev}`);
       oldDate = edit.date;
+      entryCount += 1;
     });
+    // An empty popup looks broken, so say so explicitly when there is nothing
+    // to show (e.g. a pad that has never been edited).
+    if (entryCount === 0) {
+      $output.text(t('ep_who_did_what.report.empty', null, 'No changes to show yet.'));
+    }
   });
+  // The request can fail (e.g. core's import/export rate limiter answers
+  // HTTP 429 after repeated opens); show a message instead of an empty box.
+  // Guarded because $.getJSON does not have to return a promise-like object.
+  if (request && typeof request.fail === 'function') {
+    request.fail(() => {
+      $output.text(t('ep_who_did_what.report.loadError', null,
+          'The report could not be loaded. Please try again in a minute.'));
+    });
+  }
+};
+
+window.loadWhoDidWhatReport = loadWhoDidWhatReport;
+
+// True when the popup is registered as a core toolbar dropdown (pad page, see
+// static/js/editbarHook.js). There core handles the button click, keeps one
+// popup open at a time and closes this one on Escape and outside clicks.
+const coreOwnsButton = () => {
+  const bar = window.padeditbar;
+  return !!(bar && Array.isArray(bar.dropdowns) && bar.dropdowns.includes(POPUP_ID));
+};
+
+// Toggle for the pages without a core toolbar (the legacy standalone
+// timeslider page and the history frame embedded in it): show/hide the popup
+// and reload the report each time it is shown.
+window.toggleWhoDidWhatReport = () => {
+  const $module = $('#whoDidWhat');
+  if ($module.hasClass('popup-show')) {
+    $module.removeClass('popup-show');
+    return;
+  }
+  loadWhoDidWhatReport();
   $module.addClass('popup-show');
 };
+
+// Bound once, delegated: templates/button.ejs is also used on the pages
+// without a core toolbar, where the plugin toggles the popup itself. On the
+// pad page core's toolbar binding handles the click instead.
+document.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!target || typeof target.closest !== 'function') return;
+  if (!target.closest('[data-key="who_did_what"]')) return;
+  if (coreOwnsButton()) return;
+  event.preventDefault();
+  window.toggleWhoDidWhatReport();
+});
 
 // Bound once, delegated: the entries are created after this script runs. It
 // uses plain DOM events on purpose — this file is also injected into the
