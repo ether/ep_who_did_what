@@ -4,5 +4,9 @@
 			"Volvox"
 		]
 	},
-	"pad.ep_who_did_what_catchup.title": "Wien huet dëse Pad geännert a wéini?"
+	"pad.ep_who_did_what_catchup.title": "Wien huet dëse Pad geännert a wéini?",
+	"ep_who_did_what.button.title": "Wien huet wat gemaach?",
+	"ep_who_did_what.report.removedContent": "{{chars}} Zeechen ewechgeholl ({{percent}} % vum Pad)",
+	"ep_who_did_what.report.addedContent": "{{chars}} Zeechen derbäigesat ({{percent}} % vum Pad)",
+	"ep_who_did_what.report.empty": "Nach keng Ännerunge fir ze weisen."
 }

@@ -5,5 +5,12 @@
 			"Toliño"
 		]
 	},
-	"pad.ep_who_did_what_catchup.title": "Quen e cando fixo cambios neste documento?"
+	"pad.ep_who_did_what_catchup.title": "Quen e cando fixo cambios neste documento?",
+	"ep_who_did_what.button.title": "Quen fixo que?",
+	"ep_who_did_what.report.changedAttributes": "cambiou algúns atributos",
+	"ep_who_did_what.report.removedContent": "eliminou {{chars}} caracteres ({{percent}} % do documento)",
+	"ep_who_did_what.report.addedContent": "engadiu {{chars}} caracteres ({{percent}} % do documento)",
+	"ep_who_did_what.report.entry": "n.º {{rev}} ás {{time}} {{authorName}} {{action}}",
+	"ep_who_did_what.report.empty": "Aínda non hai cambios para mostrar.",
+	"ep_who_did_what.report.loadError": "Non se puido cargar o informe. Inténtao de novo nun minuto."
 }
